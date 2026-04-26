@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register – Community Volunteer Connect</title>
+  <meta name="description" content="Create your free account on Community Volunteer Connect.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="auth-wrapper" style="align-items:flex-start;padding-top:2rem;padding-bottom:2rem;">
+  <div class="glass-card auth-card fade-up" style="max-width:540px;">
+    <div class="auth-logo">
+      <div style="font-size:2.5rem;margin-bottom:0.5rem;">🌱</div>
+      <h1>Create your account</h1>
+      <p>Join the community making a difference</p>
+    </div>
+
+    <div id="alert-box"></div>
+
+    <!-- Step 1: Role Selection -->
+    <div id="step-1">
+      <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1rem;font-weight:600;">I am registering as a…</p>
+      <div class="role-selector">
+        <div class="role-option">
+          <input type="radio" name="role" id="role-volunteer" value="volunteer" checked>
+          <label class="role-label" for="role-volunteer">
+            <span class="icon">🙋</span>
+            <span class="lbl">Volunteer</span>
+          </label>
+        </div>
+        <div class="role-option">
+          <input type="radio" name="role" id="role-org" value="organization">
+          <label class="role-label" for="role-org">
+            <span class="icon">🏢</span>
+            <span class="lbl">Organisation</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Volunteer Fields -->
+      <div id="volunteer-fields">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div class="form-group">
+            <label for="first_name">First Name</label>
+            <input type="text" id="first_name" class="form-control-dark" placeholder="Alice">
+          </div>
+          <div class="form-group">
+            <label for="last_name">Last Name</label>
+            <input type="text" id="last_name" class="form-control-dark" placeholder="Smith">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="vol-location">Location / City</label>
+          <input type="text" id="vol-location" class="form-control-dark" placeholder="London">
+        </div>
+        <div class="form-group">
+          <label for="bio">Short Bio</label>
+          <textarea id="bio" class="form-control-dark" rows="2" placeholder="Tell organisations a little about yourself…"></textarea>
+        </div>
+      </div>
+
+      <!-- Organisation Fields -->
+      <div id="org-fields" style="display:none;">
+        <div class="form-group">
+          <label for="org-name">Organisation Name</label>
+          <input type="text" id="org-name" class="form-control-dark" placeholder="Green Earth Foundation">
+        </div>
+        <div class="form-group">
+          <label for="contact_email">Public Contact Email</label>
+          <input type="email" id="contact_email" class="form-control-dark" placeholder="contact@greenearth.org">
+        </div>
+        <div class="form-group">
+          <label for="description">Organisation Description</label>
+          <textarea id="description" class="form-control-dark" rows="2" placeholder="What does your organisation do?"></textarea>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" class="form-control-dark" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" class="form-control-dark" placeholder="Min 6 characters">
+      </div>
+
+      <button id="submit-btn" class="btn-primary-cta" style="width:100%;margin-top:0.5rem;">Create Account</button>
+    </div>
+
+    <!-- Success Step -->
+    <div id="step-success" style="display:none;text-align:center;padding:1rem 0;">
+      <div style="font-size:3rem;margin-bottom:1rem;">🎉</div>
+      <h3 style="font-weight:800;margin-bottom:0.5rem;">You're all set!</h3>
+      <p style="color:var(--text-muted);margin-bottom:1.5rem;">Your account has been created successfully.</p>
+      <a href="login.html" class="btn-primary-cta">Sign in now →</a>
+    </div>
+
+    <div style="text-align:center;margin-top:1.5rem;font-size:0.9rem;color:var(--text-muted);" id="login-link">
+      Already have an account?
+      <a href="login.html" style="color:var(--accent-1);font-weight:600;text-decoration:none;">Sign in</a>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  if (Auth.isAuthenticated()) window.location.href = 'dashboard.html';
+
+  // Toggle role fields
+  document.querySelectorAll('input[name="role"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      const isOrg = radio.value === 'organization';
+      document.getElementById('volunteer-fields').style.display = isOrg ? 'none' : 'block';
+      document.getElementById('org-fields').style.display = isOrg ? 'block' : 'none';
+    });
+  });
+
+  document.getElementById('submit-btn').addEventListener('click', async () => {
+    const btn = document.getElementById('submit-btn');
+    const alertBox = document.getElementById('alert-box');
+    alertBox.innerHTML = '';
+
+    const role = document.querySelector('input[name="role"]:checked').value;
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+
+    if (!email || !password) {
+      alertBox.innerHTML = '<div class="alert-dark alert-error">Please fill in email and password.</div>';
+      return;
+    }
+    if (password.length < 6) {
+      alertBox.innerHTML = '<div class="alert-dark alert-error">Password must be at least 6 characters.</div>';
+      return;
+    }
+
+    const payload = { email, password, role };
+
+    if (role === 'volunteer') {
+      payload.first_name = document.getElementById('first_name').value.trim();
+      payload.last_name  = document.getElementById('last_name').value.trim();
+      payload.location   = document.getElementById('vol-location').value.trim();
+      payload.bio        = document.getElementById('bio').value.trim();
+      if (!payload.first_name || !payload.last_name) {
+        alertBox.innerHTML = '<div class="alert-dark alert-error">Please enter your first and last name.</div>';
+        return;
+      }
+    } else {
+      payload.name          = document.getElementById('org-name').value.trim();
+      payload.contact_email = document.getElementById('contact_email').value.trim();
+      payload.description   = document.getElementById('description').value.trim();
+      if (!payload.name) {
+        alertBox.innerHTML = '<div class="alert-dark alert-error">Please enter your organisation name.</div>';
+        return;
+      }
+    }
+
+    btn.textContent = 'Creating account…';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(`${API_URL}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        document.getElementById('step-1').style.display = 'none';
+        document.getElementById('step-success').style.display = 'block';
+        document.getElementById('login-link').style.display = 'none';
+      } else {
+        alertBox.innerHTML = `<div class="alert-dark alert-error">${data.error || 'Registration failed.'}</div>`;
+        btn.textContent = 'Create Account';
+        btn.disabled = false;
+      }
+    } catch(err) {
+      alertBox.innerHTML = '<div class="alert-dark alert-error">Cannot reach server. Make sure the backend is running.</div>';
+      btn.textContent = 'Create Account';
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

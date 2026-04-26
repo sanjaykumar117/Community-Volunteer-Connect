@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Opportunities – Community Volunteer Connect</title>
+  <meta name="description" content="Search and filter volunteering opportunities by date, location, or cause.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body style="background:var(--bg-primary);">
+
+<nav class="navbar">
+  <div class="container" style="display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto;padding:0 1.5rem;">
+    <a href="index.html" class="navbar-brand">🌱 VolunteerConnect</a>
+    <ul class="sidebar-nav" id="nav-links" style="display:flex;flex-direction:row;gap:0.5rem;list-style:none;margin:0;padding:0;"></ul>
+  </div>
+</nav>
+
+<div style="max-width:1200px;margin:0 auto;padding:2.5rem 1.5rem;">
+
+  <div class="dash-header fade-up">
+    <h2>Browse Opportunities</h2>
+    <p style="color:var(--text-muted);">Find volunteering opportunities that match your skills and schedule.</p>
+  </div>
+
+  <!-- Search Bar -->
+  <div class="search-bar fade-up delay-1">
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:1rem;align-items:end;">
+      <div>
+        <label style="font-size:0.82rem;color:var(--text-muted);font-weight:600;display:block;margin-bottom:0.4rem;">Search</label>
+        <input type="text" id="search-input" placeholder="Title, organisation, or keyword…">
+      </div>
+      <div>
+        <label style="font-size:0.82rem;color:var(--text-muted);font-weight:600;display:block;margin-bottom:0.4rem;">Location</label>
+        <input type="text" id="location-input" placeholder="City or area…">
+      </div>
+      <div>
+        <label style="font-size:0.82rem;color:var(--text-muted);font-weight:600;display:block;margin-bottom:0.4rem;">Date from</label>
+        <input type="date" id="date-input">
+      </div>
+      <button onclick="applyFilters()" class="btn-primary-cta" style="padding:0.65rem 1.5rem;white-space:nowrap;">Search</button>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div id="results-info" style="font-size:0.85rem;color:var(--text-muted);margin-bottom:1rem;"></div>
+  <div id="opportunities-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:1.5rem;">
+    <div style="color:var(--text-muted);text-align:center;grid-column:1/-1;padding:4rem;">Loading…</div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  let allOpportunities = [];
+
+  document.addEventListener('DOMContentLoaded', () => {
+    updateNavigation();
+    loadAll();
+    // Allow Enter key in search
+    ['search-input','location-input','date-input'].forEach(id => {
+      document.getElementById(id).addEventListener('keyup', e => { if(e.key === 'Enter') applyFilters(); });
+    });
+  });
+
+  async function loadAll() {
+    try {
+      const res = await fetch(`${API_URL}/opportunities`);
+      allOpportunities = await res.json();
+      renderCards(allOpportunities);
+    } catch(e) {
+      document.getElementById('opportunities-list').innerHTML =
+        '<div style="color:#f87171;text-align:center;grid-column:1/-1;padding:3rem;">Could not load opportunities. Is the backend running?</div>';
+    }
+  }
+
+  function applyFilters() {
+    const q = document.getElementById('search-input').value.toLowerCase();
+    const loc = document.getElementById('location-input').value.toLowerCase();
+    const date = document.getElementById('date-input').value;
+
+    const filtered = allOpportunities.filter(o => {
+      const matchQ = !q || o.title.toLowerCase().includes(q) || (o.organization_name||'').toLowerCase().includes(q) || (o.description||'').toLowerCase().includes(q);
+      const matchLoc = !loc || (o.location||'').toLowerCase().includes(loc);
+      const matchDate = !date || o.date >= date;
+      return matchQ && matchLoc && matchDate;
+    });
+    renderCards(filtered);
+  }
+
+  function renderCards(list) {
+    const container = document.getElementById('opportunities-list');
+    const info = document.getElementById('results-info');
+    info.textContent = `${list.length} opportunit${list.length === 1 ? 'y' : 'ies'} found`;
+    if (!list.length) {
+      container.innerHTML = '<div style="color:var(--text-muted);text-align:center;grid-column:1/-1;padding:4rem;">No opportunities match your search. <a href="#" onclick="clearFilters()" style="color:var(--accent-1)">Clear filters</a></div>';
+      return;
+    }
+    container.innerHTML = '';
+    list.forEach(opp => {
+      const d = document.createElement('div');
+      d.className = 'glass-card opp-card fade-up';
+      d.innerHTML = `
+        <div class="org-name">🏢 ${opp.organization_name || 'Organisation'}</div>
+        <h5>${opp.title}</h5>
+        <div class="meta">
+          <span>📅 ${opp.date}</span>
+          <span>📍 ${opp.location}</span>
+        </div>
+        <p>${(opp.description||'').substring(0,150)}…</p>
+        <div style="display:flex;gap:0.75rem;align-items:center;margin-top:auto;">
+          <span class="badge-status badge-${opp.status || 'open'}">${opp.status || 'open'}</span>
+          <button onclick="signUpForOpportunity(${opp.id})" class="btn-primary-cta" style="padding:0.5rem 1.25rem;font-size:0.85rem;flex:1;">Sign Up</button>
+        </div>`;
+      container.appendChild(d);
+    });
+  }
+
+  function clearFilters() {
+    document.getElementById('search-input').value = '';
+    document.getElementById('location-input').value = '';
+    document.getElementById('date-input').value = '';
+    renderCards(allOpportunities);
+  }
+</script>
+</body>
+</html>

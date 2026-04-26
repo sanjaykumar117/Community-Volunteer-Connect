@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard – Community Volunteer Connect</title>
+  <meta name="description" content="Your personalised dashboard for Community Volunteer Connect.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <a href="index.html" class="sidebar-brand">🌱 VolunteerConnect</a>
+
+    <!-- Volunteer Sidebar -->
+    <ul class="sidebar-nav" id="vol-nav" style="display:none;">
+      <li><a href="#" class="active" onclick="showSection('my-signups')"><span class="icon">🗓</span> My Sign-Ups</a></li>
+      <li><a href="opportunities.html"><span class="icon">🔍</span> Browse</a></li>
+      <li><a href="#" onclick="showSection('profile')"><span class="icon">👤</span> Profile</a></li>
+    </ul>
+
+    <!-- Org Sidebar -->
+    <ul class="sidebar-nav" id="org-nav" style="display:none;">
+      <li><a href="#" class="active" onclick="showSection('my-opps')"><span class="icon">📋</span> My Opportunities</a></li>
+      <li><a href="#" onclick="showSection('signups')"><span class="icon">🧑‍🤝‍🧑</span> Volunteer Sign-Ups</a></li>
+      <li><a href="#" onclick="openCreateModal()"><span class="icon">➕</span> Post Opportunity</a></li>
+    </ul>
+
+    <div style="position:absolute;bottom:2rem;left:1.25rem;right:1.25rem;">
+      <div id="sidebar-user" style="font-size:0.82rem;color:var(--text-muted);margin-bottom:0.75rem;padding:0.75rem;background:rgba(255,255,255,0.04);border-radius:10px;border:1px solid var(--border);"></div>
+      <button onclick="Auth.logout()" class="btn-secondary-cta" style="width:100%;padding:0.6rem;font-size:0.85rem;">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="dashboard-main">
+    <div class="dash-header" id="dash-header">
+      <h2 id="dashboard-title">Dashboard</h2>
+      <p id="dashboard-subtitle" style="color:var(--text-muted);"></p>
+    </div>
+
+    <div id="stats-row" class="stats-grid" style="display:none;"></div>
+
+    <div id="content-area"></div>
+  </main>
+</div>
+
+<!-- Create Opportunity Modal -->
+<div id="create-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;display:none;align-items:center;justify-content:center;">
+  <div class="glass-card" style="width:100%;max-width:500px;padding:2rem;margin:1rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;">
+      <h4 style="font-weight:700;">Post New Opportunity</h4>
+      <button onclick="closeCreateModal()" style="background:none;border:none;color:var(--text-muted);font-size:1.5rem;cursor:pointer;">×</button>
+    </div>
+    <div id="modal-alert"></div>
+    <form id="create-opportunity-form">
+      <div class="form-group">
+        <label for="opp-title">Title</label>
+        <input type="text" id="opp-title" class="form-control-dark" placeholder="e.g. Tree Planting Day" required>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-group">
+          <label for="opp-date">Date</label>
+          <input type="date" id="opp-date" class="form-control-dark" required>
+        </div>
+        <div class="form-group">
+          <label for="opp-location">Location</label>
+          <input type="text" id="opp-location" class="form-control-dark" placeholder="City / Address" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="opp-description">Description</label>
+        <textarea id="opp-description" class="form-control-dark" rows="3" placeholder="Describe the opportunity…" required></textarea>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:0.5rem;">
+        <button type="button" onclick="closeCreateModal()" class="btn-secondary-cta" style="flex:1;padding:0.75rem;">Cancel</button>
+        <button type="submit" class="btn-primary-cta" id="create-btn" style="flex:2;padding:0.75rem;">Post Opportunity</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!Auth.isAuthenticated()) { window.location.href = 'login.html'; return; }
+  const user = Auth.getUser();
+  document.getElementById('dashboard-title').textContent = `Welcome, ${user.name}`;
+  document.getElementById('sidebar-user').innerHTML = `<strong style="color:var(--text-primary);">${user.name}</strong><br>${user.role === 'organization' ? '🏢 Organisation' : '🙋 Volunteer'}`;
+
+  if (user.role === 'organization') {
+    document.getElementById('org-nav').style.display = 'block';
+    document.getElementById('dashboard-subtitle').textContent = 'Manage your opportunities and track volunteers.';
+    showSection('my-opps');
+  } else {
+    document.getElementById('vol-nav').style.display = 'block';
+    document.getElementById('dashboard-subtitle').textContent = 'Track your sign-ups and discover new causes.';
+    showSection('my-signups');
+  }
+});
+
+function showSection(section) {
+  const user = Auth.getUser();
+  // Update active nav
+  document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+  event && event.target && event.target.closest('a') && event.target.closest('a').classList.add('active');
+
+  if (section === 'my-signups') loadVolunteerSignups();
+  else if (section === 'my-opps') loadOrgDashboard();
+  else if (section === 'signups') loadOrgSignups();
+  else if (section === 'profile') loadProfile();
+}
+
+async function loadOrgDashboard() {
+  const content = document.getElementById('content-area');
+  content.innerHTML = '<div style="color:var(--text-muted);">Loading…</div>';
+  try {
+    const res = await fetch(`${API_URL}/opportunities/org/my-opportunities`, {
+      headers: { 'Authorization': `Bearer ${Auth.getToken()}` }
+    });
+    const opps = await res.json();
+
+    // Stats
+    const open = opps.filter(o => o.status === 'open').length;
+    document.getElementById('stats-row').style.display = 'grid';
+    document.getElementById('stats-row').innerHTML = `
+      <div class="stat-card"><div class="num">${opps.length}</div><div class="lbl">Total Opportunities</div></div>
+      <div class="stat-card"><div class="num">${open}</div><div class="lbl">Currently Open</div></div>
+      <div class="stat-card"><div class="num">${opps.length - open}</div><div class="lbl">Closed / Cancelled</div></div>`;
+
+    let html = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h4 style="font-weight:700;">Your Opportunities</h4>
+        <button onclick="openCreateModal()" class="btn-primary-cta" style="padding:0.55rem 1.25rem;font-size:0.85rem;">+ Post New</button>
+      </div>`;
+
+    if (!opps.length) {
+      html += '<div class="glass-card" style="padding:3rem;text-align:center;color:var(--text-muted);">No opportunities posted yet. <a href="#" onclick="openCreateModal()" style="color:var(--accent-1)">Post your first one!</a></div>';
+    } else {
+      html += '<div class="glass-card" style="overflow:hidden;"><table class="dark-table"><thead><tr><th>Title</th><th>Date</th><th>Location</th><th>Status</th></tr></thead><tbody>';
+      opps.forEach(o => {
+        html += `<tr>
+          <td><strong>${o.title}</strong></td>
+          <td>${o.date}</td>
+          <td>📍 ${o.location}</td>
+          <td><span class="badge-status badge-${o.status}">${o.status}</span></td>
+        </tr>`;
+      });
+      html += '</tbody></table></div>';
+    }
+    content.innerHTML = html;
+  } catch(e) { content.innerHTML = '<div style="color:#f87171;">Failed to load opportunities.</div>'; }
+}
+
+async function loadOrgSignups() {
+  const content = document.getElementById('content-area');
+  content.innerHTML = '<div style="color:var(--text-muted);">Loading…</div>';
+  try {
+    const res = await fetch(`${API_URL}/signups/org/signups`, {
+      headers: { 'Authorization': `Bearer ${Auth.getToken()}` }
+    });
+    const signups = await res.json();
+
+    document.getElementById('stats-row').style.display = 'grid';
+    document.getElementById('stats-row').innerHTML = `
+      <div class="stat-card"><div class="num">${signups.length}</div><div class="lbl">Total Sign-Ups</div></div>`;
+
+    let html = '<h4 style="font-weight:700;margin-bottom:1rem;">Volunteer Sign-Ups</h4>';
+    if (!signups.length) {
+      html += '<div class="glass-card" style="padding:3rem;text-align:center;color:var(--text-muted);">No volunteers have signed up yet.</div>';
+    } else {
+      html += '<div class="glass-card" style="overflow:hidden;"><table class="dark-table"><thead><tr><th>Volunteer</th><th>Opportunity</th><th>Bio</th><th>Status</th></tr></thead><tbody>';
+      signups.forEach(s => {
+        html += `<tr>
+          <td><strong>${s.first_name} ${s.last_name}</strong></td>
+          <td>${s.opportunity_title}</td>
+          <td style="color:var(--text-muted);font-size:0.82rem;">${s.bio || '—'}</td>
+          <td><span class="badge-status badge-open">${s.status || 'registered'}</span></td>
+        </tr>`;
+      });
+      html += '</tbody></table></div>';
+    }
+    content.innerHTML = html;
+  } catch(e) { content.innerHTML = '<div style="color:#f87171;">Failed to load sign-ups.</div>'; }
+}
+
+async function loadVolunteerSignups() {
+  const content = document.getElementById('content-area');
+  content.innerHTML = '<div style="color:var(--text-muted);">Loading…</div>';
+  try {
+    const res = await fetch(`${API_URL}/signups/my-signups`, {
+      headers: { 'Authorization': `Bearer ${Auth.getToken()}` }
+    });
+    const signups = await res.json();
+
+    document.getElementById('stats-row').style.display = 'grid';
+    document.getElementById('stats-row').innerHTML = `
+      <div class="stat-card"><div class="num">${signups.length}</div><div class="lbl">Causes Supported</div></div>
+      <div class="stat-card"><div class="num">${signups.filter(s=>s.status==='attended').length}</div><div class="lbl">Attended</div></div>`;
+
+    let html = '<h4 style="font-weight:700;margin-bottom:1rem;">Your Supported Causes</h4>';
+    if (!signups.length) {
+      html += `<div class="glass-card" style="padding:3rem;text-align:center;color:var(--text-muted);">
+        You haven't signed up for any opportunities yet.<br>
+        <a href="opportunities.html" style="color:var(--accent-1);margin-top:0.5rem;display:inline-block;">Browse opportunities →</a></div>`;
+    } else {
+      html += '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1.25rem;">';
+      signups.forEach(s => {
+        html += `
+          <div class="glass-card opp-card">
+            <div class="org-name">🏢 ${s.organization_name}</div>
+            <h5>${s.title}</h5>
+            <div class="meta"><span>📅 ${s.date}</span><span>📍 ${s.location}</span></div>
+            <span class="badge-status badge-${s.status || 'open'}">${s.status || 'registered'}</span>
+          </div>`;
+      });
+      html += '</div>';
+    }
+    content.innerHTML = html;
+  } catch(e) { content.innerHTML = '<div style="color:#f87171;">Failed to load sign-ups.</div>'; }
+}
+
+function loadProfile() {
+  const user = Auth.getUser();
+  document.getElementById('content-area').innerHTML = `
+    <h4 style="font-weight:700;margin-bottom:1.5rem;">My Profile</h4>
+    <div class="glass-card" style="padding:1.75rem;max-width:500px;">
+      <div style="font-size:3rem;text-align:center;margin-bottom:1rem;">${user.role === 'organization' ? '🏢' : '🙋'}</div>
+      <div style="text-align:center;margin-bottom:1.5rem;">
+        <h4 style="font-weight:700;">${user.name}</h4>
+        <p style="color:var(--text-muted);">${user.role === 'organization' ? 'Organisation Account' : 'Volunteer Account'}</p>
+      </div>
+      <div class="divider"></div>
+      <div style="font-size:0.9rem;color:var(--text-muted);">
+        <p>Role: <strong style="color:var(--text-primary);">${user.role}</strong></p>
+        <p style="margin-top:0.5rem;">User ID: <strong style="color:var(--text-primary);">${user.id}</strong></p>
+      </div>
+    </div>`;
+}
+
+// Modal helpers
+function openCreateModal() {
+  document.getElementById('create-modal').style.display = 'flex';
+}
+function closeCreateModal() {
+  document.getElementById('create-modal').style.display = 'none';
+  document.getElementById('create-opportunity-form').reset();
+  document.getElementById('modal-alert').innerHTML = '';
+}
+
+document.getElementById('create-opportunity-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('create-btn');
+  btn.textContent = 'Posting…'; btn.disabled = true;
+
+  const payload = {
+    title: document.getElementById('opp-title').value,
+    date: document.getElementById('opp-date').value,
+    location: document.getElementById('opp-location').value,
+    description: document.getElementById('opp-description').value,
+  };
+
+  try {
+    const res = await fetch(`${API_URL}/opportunities`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${Auth.getToken()}` },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      closeCreateModal();
+      loadOrgDashboard();
+    } else {
+      const d = await res.json();
+      document.getElementById('modal-alert').innerHTML = `<div class="alert-dark alert-error">${d.error}</div>`;
+      btn.textContent = 'Post Opportunity'; btn.disabled = false;
+    }
+  } catch(err) {
+    document.getElementById('modal-alert').innerHTML = '<div class="alert-dark alert-error">Server error.</div>';
+    btn.textContent = 'Post Opportunity'; btn.disabled = false;
+  }
+});
+
+// Close modal on backdrop click
+document.getElementById('create-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeCreateModal();
+});
+</script>
+</body>
+</html>

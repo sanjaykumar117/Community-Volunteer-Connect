@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Community Volunteer Connect – Find Causes That Matter</title>
+  <meta name="description" content="Connect with local non-profit organisations and find volunteering opportunities that match your skills. Join thousands of volunteers making a difference.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="container" style="display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto;padding:0 1.5rem;">
+    <a href="index.html" class="navbar-brand">🌱 VolunteerConnect</a>
+    <ul class="sidebar-nav" id="nav-links" style="display:flex;flex-direction:row;gap:0.5rem;list-style:none;margin:0;padding:0;">
+      <!-- injected by JS -->
+    </ul>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero-section">
+  <div class="container" style="max-width:1200px;margin:0 auto;padding:0 1.5rem;">
+    <div style="max-width:680px;">
+      <div class="hero-badge fade-up">🌍 Community Volunteer Connect</div>
+      <h1 class="hero-title fade-up delay-1">
+        Give your time.<br>
+        <span>Change lives.</span>
+      </h1>
+      <p class="hero-subtitle fade-up delay-2">
+        Discover meaningful volunteering opportunities near you. Connect with non-profits that need your unique skills and make a real impact in your community.
+      </p>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;" class="fade-up delay-3">
+        <a href="opportunities.html" class="btn-primary-cta">Browse Opportunities</a>
+        <a href="register.html" class="btn-secondary-cta">Join as Volunteer</a>
+      </div>
+      <div class="hero-stats fade-up delay-4">
+        <div class="stat-item">
+          <div class="stat-number" id="stat-opps">—</div>
+          <div class="stat-label">Open Opportunities</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">100%</div>
+          <div class="stat-label">Free to Use</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">3NF</div>
+          <div class="stat-label">Normalised Database</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features-section">
+  <div class="container" style="max-width:1200px;margin:0 auto;padding:0 1.5rem;">
+    <div class="section-header">
+      <h2>Everything you need to <span class="text-grad">make a difference</span></h2>
+      <div class="section-divider"></div>
+      <p>A complete platform for volunteers and organisations to collaborate and manage community service.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem;">
+      <div class="glass-card feature-card">
+        <div class="feature-icon">🔍</div>
+        <h5>Smart Search</h5>
+        <p>Filter opportunities by date, location, or cause. Find what matches your schedule and skills instantly.</p>
+      </div>
+      <div class="glass-card feature-card">
+        <div class="feature-icon">🏢</div>
+        <h5>Organisation Profiles</h5>
+        <p>Non-profits can register, build a profile, post opportunities, and track volunteer sign-ups in real time.</p>
+      </div>
+      <div class="glass-card feature-card">
+        <div class="feature-icon">🧑‍🤝‍🧑</div>
+        <h5>Volunteer Matching</h5>
+        <p>Volunteers list their skills and interests. Organisations find exactly who they need for each event.</p>
+      </div>
+      <div class="glass-card feature-card">
+        <div class="feature-icon">🔒</div>
+        <h5>Secure &amp; Reliable</h5>
+        <p>JWT authentication, bcrypt password hashing, and a fully normalised SQLite database ensure your data is safe.</p>
+      </div>
+      <div class="glass-card feature-card">
+        <div class="feature-icon">📊</div>
+        <h5>Live Dashboards</h5>
+        <p>Both volunteers and organisations get personalised dashboards showing active opportunities and sign-ups.</p>
+      </div>
+      <div class="glass-card feature-card">
+        <div class="feature-icon">⚡</div>
+        <h5>RESTful API</h5>
+        <p>A clean Node.js + Express backend with full CRUD operations powers every feature of the platform.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Live Opportunities Preview -->
+<section class="section-pad" style="background:var(--bg-primary);">
+  <div class="container" style="max-width:1200px;margin:0 auto;padding:0 1.5rem;">
+    <div class="section-header">
+      <h2>Latest <span class="text-grad">Opportunities</span></h2>
+      <div class="section-divider"></div>
+      <p>Fresh volunteering opportunities posted by organisations in your area.</p>
+    </div>
+    <div id="opportunities-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;">
+      <div style="color:var(--text-muted);text-align:center;grid-column:1/-1;padding:3rem;">Loading opportunities…</div>
+    </div>
+    <div style="text-align:center;margin-top:2.5rem;">
+      <a href="opportunities.html" class="btn-secondary-cta">View All Opportunities →</a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container" style="max-width:700px;margin:0 auto;padding:0 1.5rem;">
+    <h2>Ready to <span class="text-grad">get started?</span></h2>
+    <p>Create your free account today and join a community of passionate volunteers making their cities better.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <a href="register.html" class="btn-primary-cta">Register as Volunteer</a>
+      <a href="register.html" class="btn-secondary-cta">Register Organisation</a>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container" style="max-width:1200px;margin:0 auto;padding:0 1.5rem;">
+    <p>© 2025 <a href="#">Community Volunteer Connect</a> · Built with Node.js, Express &amp; SQLite</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    updateNavigation();
+    fetchOpportunitiesPreview();
+    loadStatCount();
+  });
+
+  async function loadStatCount() {
+    try {
+      const res = await fetch(`${API_URL}/opportunities`);
+      const data = await res.json();
+      document.getElementById('stat-opps').textContent = data.length || '0';
+    } catch(e) { document.getElementById('stat-opps').textContent = '—'; }
+  }
+
+  async function fetchOpportunitiesPreview() {
+    const container = document.getElementById('opportunities-list');
+    try {
+      const res = await fetch(`${API_URL}/opportunities`);
+      const data = await res.json();
+      if (!data.length) {
+        container.innerHTML = '<div style="color:var(--text-muted);text-align:center;grid-column:1/-1;padding:3rem;">No open opportunities at the moment. <a href="register.html" style="color:var(--accent-1)">Be the first to post one!</a></div>';
+        return;
+      }
+      container.innerHTML = '';
+      data.slice(0,6).forEach(opp => {
+        const d = document.createElement('div');
+        d.className = 'glass-card opp-card';
+        d.innerHTML = `
+          <div class="org-name">🏢 ${opp.organization_name}</div>
+          <h5>${opp.title}</h5>
+          <div class="meta">
+            <span>📅 ${opp.date}</span>
+            <span>📍 ${opp.location}</span>
+          </div>
+          <p>${(opp.description||'').substring(0,120)}…</p>
+          <div style="display:flex;gap:0.75rem;align-items:center;">
+            <span class="badge-status badge-open">Open</span>
+            <button onclick="signUpForOpportunity(${opp.id})" class="btn-primary-cta" style="padding:0.5rem 1.25rem;font-size:0.85rem;flex:1;">Sign Up</button>
+          </div>`;
+        container.appendChild(d);
+      });
+    } catch(e) {
+      container.innerHTML = '<div style="color:#f87171;text-align:center;grid-column:1/-1;padding:2rem;">Could not load opportunities. Is the backend running?</div>';
+    }
+  }
+</script>
+</body>
+</html>
